@@ -1,0 +1,27 @@
+services:
+  proxy:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # ⚠️ Obrigatório: forneça seu CLIENT_ID aqui ou via arquivo .env
+      CLIENT_ID: ${CLIENT_ID}
+
+      # Opcionais (defaults já configurados no Dockerfile)
+      UPSTREAM_BASE_URL: ${UPSTREAM_BASE_URL:-https://score.hsborges.dev}
+      RATE_LIMIT_RPS: ${RATE_LIMIT_RPS:-1.0}
+      MAX_QUEUE_SIZE: ${MAX_QUEUE_SIZE:-100}
+      REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S:-30.0}
+      CACHE_TTL_S: ${CACHE_TTL_S:-60}
+      CACHE_STALE_TTL_S: ${CACHE_STALE_TTL_S:-300}
+      CACHE_MAX_SIZE: ${CACHE_MAX_SIZE:-500}
+      UPSTREAM_TIMEOUT_S: ${UPSTREAM_TIMEOUT_S:-10.0}
+      PENALTY_THRESHOLD_S: ${PENALTY_THRESHOLD_S:-2.5}
+      PENALTY_COOLDOWN_S: ${PENALTY_COOLDOWN_S:-3.0}
+      MAX_RETRIES: ${MAX_RETRIES:-2}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
